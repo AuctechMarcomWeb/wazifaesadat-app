@@ -738,3 +738,56 @@ export const shareNewsEvent = async (id, payload = {}) => {
     };
   }
 };
+
+// =====================================================
+// ALL FEED API
+// Base Endpoint: /api/blogs/getAllFeed
+// Supports: Search, Date Filter, Type Filter, Pagination
+// =====================================================
+
+export const getAllFeed = async ({
+  search = '',
+  fromDate = '',
+  toDate = '',
+  type = '', // blog, post, newsEvent
+  isPagination = true,
+  page = 1,
+  limit = 10,
+} = {}) => {
+  try {
+    const response = await blogsApi.get('/getAllFeed', {
+      params: {
+        ...(search && { search }),
+        ...(fromDate && { fromDate }),
+        ...(toDate && { toDate }),
+        ...(type && { type }),
+        isPagination,
+        page,
+        limit,
+      },
+    });
+
+    const result = response.data.data;
+
+    return {
+      success: true,
+      data: result.feed || [],
+      pagination: {
+        total: result.total || 0,
+        page: result.page || page,
+        limit: result.limit || limit,
+        totalPages: result.totalPages || 0,
+      },
+      message: response.data.message,
+    };
+  } catch (error) {
+    console.error('Get All Feed Error:', error.response?.data || error.message);
+
+    return {
+      success: false,
+      data: [],
+      pagination: null,
+      message: error.response?.data?.message || error.message,
+    };
+  }
+};

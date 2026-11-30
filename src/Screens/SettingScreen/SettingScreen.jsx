@@ -1,5 +1,4 @@
 import React from 'react';
-
 import {
   View,
   Text,
@@ -8,28 +7,23 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
-
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-
 import { useSelector, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import BackHeader from '../../components/BackHeader/BackHeader';
-import AppLayout from '../../components/AppLayout/AppLayout';
-
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
+import BackHeader from '../../components/BackHeader/BackHeader';
+import AppLayout from '../../components/AppLayout/AppLayout';
+import BottomNav from '../../components/BottomNav/BottomNav';
 import Colors from '../../themes/colors';
 import { FontFamily, FontSize } from '../../themes/typography';
-import BottomNav from '../../components/BottomNav/BottomNav';
 import { logout } from '../../redux/slice/userSlice';
 
 const SettingsScreen = ({ navigation, onLogout }) => {
   const dispatch = useDispatch();
-
   const { loginData, profile } = useSelector(state => state.user);
 
   const fullName = profile?.name || loginData?.Name || 'Member';
@@ -41,37 +35,21 @@ const SettingsScreen = ({ navigation, onLogout }) => {
     navigation?.navigate(key);
   };
 
-  // Open Under Development Screen
-  const openUnderDevelopment = title => {
-    navigation.navigate('UnderDevelopmentScreen', {
-      title: title,
-      description: `${title} feature is currently under development. It will be available soon.`,
-    });
-  };
-
   // Logout Confirmation
   const handleLogout = () => {
     Alert.alert(
       'Logout',
       'Are you sure you want to logout from your account?',
       [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
+        { text: 'Cancel', style: 'cancel' },
         {
           text: 'Logout',
           style: 'destructive',
           onPress: async () => {
             try {
-              // Clear AsyncStorage
               await AsyncStorage.removeItem('authToken');
               await AsyncStorage.removeItem('userData');
-
-              // Clear Redux State
               dispatch(logout());
-
-              // Optional callback
               onLogout?.();
             } catch (error) {
               Alert.alert('Error', 'Failed to logout. Please try again.');
@@ -82,50 +60,34 @@ const SettingsScreen = ({ navigation, onLogout }) => {
     );
   };
 
-  // Reusable Setting Row
-  const SettingRow = ({ icon, title, subtitle, onPress, danger = false }) => {
-    return (
-      <TouchableOpacity
-        activeOpacity={0.7}
-        style={styles.settingRow}
-        onPress={onPress}
-        disabled={!onPress}
+  // Simple Setting Row (Icon + Title + Arrow)
+  const SettingRow = ({ icon, title, onPress, danger = false }) => (
+    <TouchableOpacity
+      activeOpacity={0.7}
+      style={styles.settingRow}
+      onPress={onPress}
+      disabled={!onPress}
+    >
+      <MaterialCommunityIcons
+        name={icon}
+        size={22}
+        color={danger ? '#E53945' : Colors.primary}
+        style={styles.rowIcon}
+      />
+
+      <Text
+        style={[styles.settingTitle, danger && styles.dangerText]}
+        numberOfLines={1}
       >
-        <View style={[styles.settingIcon, danger && styles.dangerIcon]}>
-          <MaterialCommunityIcons
-            name={icon}
-            size={23}
-            color={danger ? Colors.danger : Colors.primary}
-          />
-        </View>
+        {title}
+      </Text>
 
-        <View style={styles.settingContent}>
-          <Text
-            style={[styles.settingTitle, danger && styles.dangerText]}
-            numberOfLines={1}
-          >
-            {title}
-          </Text>
-
-          {!!subtitle && (
-            <Text style={styles.settingSubtitle} numberOfLines={1}>
-              {subtitle}
-            </Text>
-          )}
-        </View>
-
-        <MaterialCommunityIcons
-          name="chevron-right"
-          size={25}
-          color={danger ? Colors.danger : '#9AA6B2'}
-        />
-      </TouchableOpacity>
-    );
-  };
-
-  // Section Heading
-  const SectionTitle = ({ title }) => (
-    <Text style={styles.sectionTitle}>{title}</Text>
+      <MaterialCommunityIcons
+        name="chevron-right"
+        size={22}
+        color={danger ? '#E53945' : '#9AA6B2'}
+      />
+    </TouchableOpacity>
   );
 
   return (
@@ -138,7 +100,6 @@ const SettingsScreen = ({ navigation, onLogout }) => {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           bounces={false}
-          keyboardShouldPersistTaps="handled"
         >
           {/* Profile Card */}
           <TouchableOpacity
@@ -149,7 +110,7 @@ const SettingsScreen = ({ navigation, onLogout }) => {
             <View style={styles.profileIcon}>
               <MaterialCommunityIcons
                 name="account-circle"
-                size={wp('15%')}
+                size={wp('14%')}
                 color={Colors.primary}
               />
             </View>
@@ -158,108 +119,62 @@ const SettingsScreen = ({ navigation, onLogout }) => {
               <Text style={styles.profileName} numberOfLines={1}>
                 {fullName}
               </Text>
-
               <Text style={styles.profileEmail} numberOfLines={1}>
                 {email}
               </Text>
-
-              <Text style={styles.profileStatus}>Member Account</Text>
             </View>
 
             <MaterialCommunityIcons
               name="chevron-right"
-              size={25}
+              size={24}
               color="#9AA6B2"
             />
           </TouchableOpacity>
 
-          {/* Account Settings */}
-          {/* <SectionTitle title="ACCOUNT SETTINGS" /> */}
-
-          <View style={styles.sectionCard}>
+          {/* Single Clean Card with Dividers */}
+          <View style={styles.card}>
             <SettingRow
               icon="account-edit-outline"
               title="Edit Profile"
-              subtitle="Update your personal information"
               onPress={() => navigation.navigate('EditProfileScreen')}
             />
-
             <View style={styles.divider} />
 
             <SettingRow
               icon="lock-outline"
               title="Change Password"
-              subtitle="Change your account password"
               onPress={() => navigation.navigate('EditProfileScreen')}
             />
-          </View>
+            <View style={styles.divider} />
 
-          {/* Privacy & Security */}
-          <SectionTitle title="PRIVACY & SECURITY" />
-
-          <View style={styles.sectionCard}>
             <SettingRow
               icon="shield-lock-outline"
               title="Privacy Policy"
-              subtitle="Read our privacy policy"
               onPress={() => navigation.navigate('PrivacyPolicy')}
             />
-
             <View style={styles.divider} />
 
             <SettingRow
               icon="file-document-outline"
               title="Terms & Conditions"
-              subtitle="Read terms of service"
               onPress={() => navigation.navigate('TermsConditions')}
             />
-          </View>
-
-          {/* Support */}
-          <SectionTitle title="SUPPORT" />
-
-          <View style={styles.sectionCard}>
-            <SettingRow
-              icon="help-circle-outline"
-              title="Help & Support"
-              subtitle="Get assistance and support"
-              onPress={() => openUnderDevelopment('Help & Support')}
-            />
-
             <View style={styles.divider} />
 
             <SettingRow
               icon="information-outline"
               title="About Us"
-              subtitle="wazifaesadat"
               onPress={() => navigation.navigate('AboutApp')}
             />
-          </View>
+            <View style={styles.divider} />
 
-          {/* Logout */}
-          <TouchableOpacity
-            activeOpacity={0.75}
-            style={styles.logoutButton}
-            onPress={handleLogout}
-          >
-            <View style={styles.logoutIcon}>
-              <MaterialCommunityIcons
-                name="logout"
-                size={23}
-                color={Colors.danger}
-              />
-            </View>
-
-            <Text style={styles.logoutText}>Logout</Text>
-
-            <MaterialCommunityIcons
-              name="chevron-right"
-              size={25}
-              color={Colors.danger}
+            <SettingRow
+              icon="logout"
+              title="Logout"
+              onPress={handleLogout}
+              danger
             />
-          </TouchableOpacity>
-
-          {/* App Version */}
+          </View>
         </ScrollView>
       </View>
 
@@ -270,23 +185,15 @@ const SettingsScreen = ({ navigation, onLogout }) => {
 
 export default SettingsScreen;
 
-// Styles
 const styles = StyleSheet.create({
-  // Main Container
   container: {
     flex: 1,
-    width: '100%',
     backgroundColor: '#F1F6F3',
   },
-
   scrollView: {
     flex: 1,
-    width: '100%',
-    backgroundColor: '#F1F6F3',
   },
-
   scrollContent: {
-    flexGrow: 1,
     paddingHorizontal: wp('4%'),
     paddingTop: hp('2%'),
     paddingBottom: hp('5%'),
@@ -294,192 +201,76 @@ const styles = StyleSheet.create({
 
   // Profile Card
   profileCard: {
-    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     padding: wp('4%'),
-    borderRadius: wp('4%'),
-    marginBottom: hp('2.5%'),
-    elevation: 2,
+    borderRadius: wp('3.5%'),
+    marginBottom: hp('2%'),
+    elevation: 1,
     shadowColor: '#000',
     shadowOpacity: 0.04,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
   },
-
   profileIcon: {
-    width: wp('16%'),
-    height: wp('16%'),
-    borderRadius: wp('4%'),
+    width: wp('14%'),
+    height: wp('14%'),
+    borderRadius: wp('7%'),
     backgroundColor: '#E3F1EA',
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   profileInfo: {
     flex: 1,
-    marginLeft: wp('3%'),
-    marginRight: wp('2%'),
+    marginLeft: wp('3.5%'),
   },
-
   profileName: {
     fontSize: FontSize.md,
     fontFamily: FontFamily.semiBold,
     color: '#064D32',
   },
-
   profileEmail: {
     fontSize: FontSize.xs,
     fontFamily: FontFamily.regular,
     color: '#888888',
-    marginTop: hp('0.4%'),
+    marginTop: hp('0.3%'),
   },
 
-  profileStatus: {
-    fontSize: FontSize.xs,
-    fontFamily: FontFamily.medium,
-    color: '#00834B',
-    marginTop: hp('0.5%'),
-  },
-
-  // Section Heading
-  sectionTitle: {
-    fontSize: FontSize.xs,
-    fontFamily: FontFamily.semiBold,
-    color: '#71869B',
-    letterSpacing: 1.2,
-    marginBottom: hp('1.2%'),
-    marginLeft: wp('1%'),
-    marginTop: hp('0.5%'),
-  },
-
-  // Section Card
-  sectionCard: {
-    width: '100%',
+  // Single Unified Card
+  card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: wp('4%'),
-    paddingHorizontal: wp('3.5%'),
-    marginBottom: hp('2.2%'),
+    borderRadius: wp('3.5%'),
+    paddingHorizontal: wp('4%'),
     elevation: 1,
     shadowColor: '#000',
-    shadowOpacity: 0.035,
+    shadowOpacity: 0.04,
     shadowRadius: 4,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    shadowOffset: { width: 0, height: 2 },
   },
 
-  // Setting Row
+  // Simple Row
   settingRow: {
-    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: hp('9.5%'),
-    paddingVertical: hp('1.5%'),
+    paddingVertical: hp('1.9%'),
   },
-
-  settingIcon: {
-    width: wp('11.5%'),
-    height: wp('11.5%'),
-    borderRadius: wp('3.5%'),
-    backgroundColor: '#E3F1EA',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: wp('3%'),
+  rowIcon: {
+    marginRight: wp('3.5%'),
   },
-
-  settingContent: {
-    flex: 1,
-    marginRight: wp('2%'),
-  },
-
   settingTitle: {
+    flex: 1,
     fontSize: FontSize.base,
     fontFamily: FontFamily.medium,
     color: '#064D32',
   },
-
-  settingSubtitle: {
-    fontSize: FontSize.xs,
-    fontFamily: FontFamily.regular,
-    color: '#898989',
-    marginTop: hp('0.5%'),
-  },
-
-  divider: {
-    height: 1,
-    backgroundColor: '#E5E9E7',
-    marginLeft: wp('14.5%'),
-  },
-
-  // Logout
-  logoutButton: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#F8DCDC',
-    borderRadius: wp('4%'),
-    padding: wp('3.5%'),
-    minHeight: hp('8.5%'),
-    marginTop: hp('1.5%'),
-  },
-
-  logoutIcon: {
-    width: wp('11.5%'),
-    height: wp('11.5%'),
-    borderRadius: wp('3.5%'),
-    backgroundColor: '#FDEBEC',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: wp('3%'),
-  },
-
-  logoutText: {
-    flex: 1,
-    fontSize: FontSize.base,
-    fontFamily: FontFamily.semiBold,
-    color: '#E53945',
-  },
-
-  dangerIcon: {
-    backgroundColor: '#FDEBEC',
-  },
-
   dangerText: {
     color: '#E53945',
   },
 
-  // Footer
-  footer: {
-    alignItems: 'center',
-    marginTop: hp('3%'),
-    paddingBottom: hp('2%'),
-  },
-
-  footerTitle: {
-    fontSize: FontSize.sm,
-    fontFamily: FontFamily.semiBold,
-    color: '#087A43',
-  },
-
-  version: {
-    fontSize: FontSize.xs,
-    fontFamily: FontFamily.medium,
-    color: '#888888',
-    marginTop: hp('0.5%'),
-  },
-
-  copyright: {
-    fontSize: FontSize.xs,
-    fontFamily: FontFamily.regular,
-    color: '#999999',
-    marginTop: hp('0.5%'),
+  // Clean Full/Indented Divider
+  divider: {
+    height: 1,
+    backgroundColor: '#EEF2F0',
   },
 });

@@ -178,34 +178,16 @@ const JobsCareerDetails = ({ route, navigation }) => {
     }
   };
 
-  const handleApply = () => {
-    if (applyTarget) {
-      Linking.openURL(applyTarget).catch(() => {
-        Alert.alert(
-          'Unable to Open',
-          'Application link/email could not be opened on this device.',
-        );
-      });
-      return;
-    }
+const handleApply = () => {
+  const applyUrl = 'https://jobs.wazifaesadat.org/';
 
-    const recruiterEmail = job?.recruiter?.email;
-    if (recruiterEmail) {
-      Alert.alert(
-        'Apply for Position',
-        `Send your application or resume to ${recruiterEmail} with Job Code: ${
-          job?.jobCode || getJobTitle(job)
-        }.`,
-      );
-      return;
-    }
-
+  Linking.openURL(applyUrl).catch(() => {
     Alert.alert(
-      'Application Info',
-      `To apply for ${getJobTitle(job)} at ${getCompanyName(job)}, please contact the recruiter or check the portal listing (${job?.jobCode || 'N/A'}).`,
+      'Unable to Open',
+      'Job application website could not be opened.',
     );
-  };
-
+  });
+};
   if (loading) {
     return (
       <AppLayout>

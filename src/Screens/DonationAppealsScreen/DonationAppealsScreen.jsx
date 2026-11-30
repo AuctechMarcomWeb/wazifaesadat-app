@@ -611,8 +611,8 @@ const AppealFeedCard = memo(({ item, screenWidth, onOpen, onShare }) => {
       {/* Header */}
       <View style={styles.postHeader}>
         <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => onOpen(item)}
+          activeOpacity={goalReached ? 1 : 0.8}
+          onPress={() => !goalReached && onOpen(item)}
           style={styles.userInfo}
         >
           <View style={styles.avatarRing}>
@@ -683,7 +683,7 @@ const AppealFeedCard = memo(({ item, screenWidth, onOpen, onShare }) => {
       {/* Title + Caption + Tags */}
       <View style={styles.instaMetaPad}>
         {!!item.title && (
-          <TouchableOpacity activeOpacity={0.8} onPress={() => onOpen(item)}>
+          <TouchableOpacity activeOpacity={goalReached ? 1 : 0.8} onPress={() => !goalReached && onOpen(item)}>
             <Text style={styles.postTitle}>{item.title}</Text>
           </TouchableOpacity>
         )}
@@ -707,8 +707,8 @@ const AppealFeedCard = memo(({ item, screenWidth, onOpen, onShare }) => {
 
       {/* Donation & Appeal Progress Block */}
       <TouchableOpacity
-        activeOpacity={0.9}
-        onPress={() => onOpen(item)}
+        activeOpacity={goalReached ? 1 : 0.9}
+        onPress={() => !goalReached && onOpen(item)}
         style={styles.appealInfo}
       >
         <View style={styles.appealTopRow}>
@@ -782,16 +782,18 @@ const AppealFeedCard = memo(({ item, screenWidth, onOpen, onShare }) => {
           </>
         )}
 
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.primaryButton}
-          onPress={() => onOpen(item)}
-        >
-          <Text style={styles.primaryButtonText}>
-            {item.isDummy ? 'Donate Now' : 'View Appeal'}
-          </Text>
-          <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
-        </TouchableOpacity>
+        {!goalReached && (
+          <TouchableOpacity
+            activeOpacity={0.8}
+            style={styles.primaryButton}
+            onPress={() => onOpen(item)}
+          >
+            <Text style={styles.primaryButtonText}>
+              {item.isDummy ? 'Donate Now' : 'View Appeal'}
+            </Text>
+            <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
+          </TouchableOpacity>
+        )}
       </TouchableOpacity>
 
       {/* Date */}
