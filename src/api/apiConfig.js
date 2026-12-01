@@ -2,8 +2,8 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Main API URL - Use env variable with fallback
-// export const BASE_URL = 'https://api.wazifaesadat.org/api';
-export const BASE_URL = 'http://192.168.1.33:9004/api';
+export const BASE_URL = 'https://api.wazifaesadat.org/api';
+// export const BASE_URL = 'http://192.168.1.33:9004/api';
 
 // Jobs API URL
 export const JOBS_BASE_URL = 'https://jobsapi.wazifaesadat.org/api';
