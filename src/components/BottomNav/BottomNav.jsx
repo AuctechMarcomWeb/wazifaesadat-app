@@ -4,12 +4,12 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Platform,
   useWindowDimensions,
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import colors from '../../themes/colors';
 import { FontFamily } from '../../themes/typography';
@@ -49,6 +49,7 @@ const TABS = [
 const BottomNav = ({ active = 'CommunityPost', onPress }) => {
   const navigation = useNavigation();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   const isSmallScreen = width < 380;
 
@@ -58,7 +59,12 @@ const BottomNav = ({ active = 'CommunityPost', onPress }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { paddingBottom: Math.max(insets.bottom, 7) },
+      ]}
+    >
       {TABS.map(tab => {
         const isActive = tab.key === active;
 
@@ -106,7 +112,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     paddingHorizontal: 4,
     paddingTop: 7,
-    paddingBottom: Platform.OS === 'ios' ? 22 : 7,
     borderTopWidth: 1,
     borderTopColor: '#E8EEE9',
     elevation: 12,

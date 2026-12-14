@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
+  Image,
   FlatList,
   StyleSheet,
   TouchableOpacity,
@@ -17,6 +18,8 @@ import { shareNewsEvent } from '../../api/AllTabsApi';
 import BackHeader from '../../components/BackHeader/BackHeader';
 import colors from '../../themes/colors';
 import AppLayout from '../../components/AppLayout/AppLayout';
+
+import hiringImage from '../../assets/hiring.png';
 
 const PAGE_LIMIT = 10;
 
@@ -264,10 +267,10 @@ const JobsCareerScreen = ({ navigation }) => {
         >
           <View style={styles.jobHeader}>
             <View style={styles.companyBadgeIcon}>
-              <Ionicons
-                name="business-outline"
-                size={20}
-                color={colors.primary || '#167A43'}
+              <Image
+                source={hiringImage}
+                style={styles.companyBadgeImage}
+                resizeMode="cover"
               />
             </View>
 
@@ -499,6 +502,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 2,
+    overflow: 'hidden',
+  },
+  companyBadgeImage: {
+    width: '100%',
+    height: '100%',
   },
   jobInfo: {
     flex: 1,

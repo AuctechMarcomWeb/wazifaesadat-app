@@ -36,6 +36,8 @@ import colors from '../../themes/colors';
 import typography from '../../themes/typography';
 import { setUser } from '../../redux/slice/userSlice';
 
+import hiringImage from '../../assets/hiring.png';
+
 import CommunityPostHeader from '../../components/CommunityPostHeader/CommunityPostHeader';
 import BottomNav from '../../components/BottomNav/BottomNav';
 
@@ -813,7 +815,15 @@ const FeedCard = memo(
         </View>
 
         {/* Full-bleed Media */}
-        <ImageCarousel images={item.images} width={screenWidth} />
+        {item.images?.length ? (
+          <ImageCarousel images={item.images} width={screenWidth} />
+        ) : item.type === 'job' ? (
+          <Image
+            source={hiringImage}
+            style={[styles.singleImage, { width: screenWidth }]}
+            resizeMode="cover"
+          />
+        ) : null}
 
         {/* IG Action Bar */}
         <View style={styles.instaActionBar}>

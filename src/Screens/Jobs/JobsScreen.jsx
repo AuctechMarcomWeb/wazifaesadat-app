@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
+  Image,
   FlatList,
   StyleSheet,
   TouchableOpacity,
@@ -17,6 +18,8 @@ import { BASE_URL } from '../../api/apiConfig';
 import BackHeader from '../../components/BackHeader/BackHeader';
 import colors from '../../themes/colors';
 import typography from '../../themes/typography';
+
+import hiringImage from '../../assets/hiring.png';
 
 const PAGE_LIMIT = 10;
 
@@ -129,6 +132,13 @@ const JobsScreen = ({ navigation }) => {
         activeOpacity={0.8}
       >
         <View style={styles.jobHeader}>
+          <View style={styles.jobImageBox}>
+            <Image
+              source={hiringImage}
+              style={styles.jobImage}
+              resizeMode="cover"
+            />
+          </View>
           <View style={styles.jobInfo}>
             <Text style={styles.jobTitle} numberOfLines={2}>
               {item?.title || 'Untitled Job'}
@@ -278,6 +288,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     marginBottom: 12,
+  },
+  jobImageBox: {
+    width: 48,
+    height: 48,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginRight: 10,
+    backgroundColor: colors.background,
+  },
+  jobImage: {
+    width: '100%',
+    height: '100%',
   },
   jobInfo: {
     flex: 1,
