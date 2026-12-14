@@ -8,12 +8,12 @@ export const MENU_CONFIG = {
   },
 
   // Community Feed Items
-  // Post: {
-  //   label: 'Post',
-  //   icon: 'file-document',
-  //   modules: ['community_post'],
-  //   params: { contentType: 'Post' },
-  // },
+  Post: {
+    label: 'Post',
+    icon: 'file-document',
+    modules: ['community_post'],
+    params: { contentType: 'Post' },
+  },
 
   // Blogs: {
   //   label: 'Blogs',

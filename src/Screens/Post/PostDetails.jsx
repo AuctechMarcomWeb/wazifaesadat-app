@@ -9,19 +9,25 @@ import {
   Share,
   Image,
   FlatList,
+  useWindowDimensions,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { getPostById, likePost, sharePost } from '../../api/AllTabsApi';
 import BackHeader from '../../components/BackHeader/BackHeader';
+import AppLayout from '../../components/AppLayout/AppLayout';
 import colors from '../../themes/colors';
 
+const MAX_CONTENT_WIDTH = 720;
+
 const PostDetails = ({ route, navigation }) => {
+  const { width: windowWidth } = useWindowDimensions();
   const { postId, post: initialPost } = route.params || {};
   const [post, setPost] = useState(initialPost || null);
   const [loading, setLoading] = useState(!initialPost);
   const [error, setError] = useState('');
   const [isLiking, setIsLiking] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   useEffect(() => {
     if (initialPost) return;
@@ -106,160 +112,205 @@ const PostDetails = ({ route, navigation }) => {
 
   if (loading) {
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Loading post...</Text>
-      </View>
+      <AppLayout>
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Loading post...</Text>
+        </View>
+      </AppLayout>
     );
   }
 
   if (error || !post) {
     return (
-      <View style={styles.centerContainer}>
-        <Ionicons
-          name="alert-circle-outline"
-          size={60}
-          color={colors.danger}
-        />
-        <Text style={styles.errorTitle}>Error Loading Post</Text>
-        <Text style={styles.errorMessage}>{error || 'Post not found'}</Text>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation?.goBack()}
-        >
-          <Text style={styles.backButtonText}>Go Back</Text>
-        </TouchableOpacity>
-      </View>
+      <AppLayout>
+        <View style={styles.centerContainer}>
+          <Ionicons
+            name="alert-circle-outline"
+            size={60}
+            color={colors.danger}
+          />
+          <Text style={styles.errorTitle}>Error Loading Post</Text>
+          <Text style={styles.errorMessage}>{error || 'Post not found'}</Text>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation?.goBack()}
+          >
+            <Text style={styles.backButtonText}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+      </AppLayout>
     );
   }
 
   const likeCount = post.likedBy?.length || post.likes || 0;
-  const isLiked = post.likedBy?.some(like => like.userId === post.currentUserId);
+  const isLiked = post.likedBy?.some(
+    like => like.userId === post.currentUserId,
+  );
+
+  // Responsive sizing: full width on phones, capped & centered on tablets
+  const contentWidth = Math.min(windowWidth, MAX_CONTENT_WIDTH);
+  const imageWidth = contentWidth;
+  const imageHeight = Math.min(
+    Math.max(Math.round(contentWidth * 0.65), 200),
+    360,
+  );
+  const images = Array.isArray(post.images) ? post.images : [];
 
   return (
-    <View style={styles.container}>
-      <BackHeader navigation={navigation} title="Post Details" />
-      <ScrollView
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Images Carousel */}
-        {post.images && post.images.length > 0 && (
-          <View style={styles.imagesContainer}>
-            <FlatList
-              data={post.images}
-              renderItem={({ item }) => (
-                <Image
-                  source={{ uri: item }}
-                  style={styles.image}
-                  resizeMode="cover"
+    <AppLayout>
+      <View style={styles.container}>
+        <BackHeader navigation={navigation} title="Post Details" />
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={[styles.contentColumn, { width: contentWidth }]}>
+            {/* Images Carousel */}
+            {images.length > 0 && (
+              <View style={styles.imagesContainer}>
+                <FlatList
+                  data={images}
+                  renderItem={({ item }) => (
+                    <Image
+                      source={{ uri: item }}
+                      style={{
+                        width: imageWidth,
+                        height: imageHeight,
+                        backgroundColor: colors.placeHolderColor,
+                      }}
+                      resizeMode="cover"
+                    />
+                  )}
+                  horizontal
+                  pagingEnabled
+                  showsHorizontalScrollIndicator={false}
+                  keyExtractor={(_, idx) => `img-${idx}`}
+                  onMomentumScrollEnd={e =>
+                    setActiveImageIndex(
+                      Math.round(e.nativeEvent.contentOffset.x / imageWidth),
+                    )
+                  }
                 />
-              )}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(_, idx) => `img-${idx}`}
-              scrollEnabled={false}
-              nestedScrollEnabled={false}
-            />
+
+                {images.length > 1 && (
+                  <View style={styles.dotsRow} pointerEvents="none">
+                    {images.map((_, idx) => (
+                      <View
+                        key={`dot-${idx}`}
+                        style={[
+                          styles.dot,
+                          idx === activeImageIndex && styles.dotActive,
+                        ]}
+                      />
+                    ))}
+                  </View>
+                )}
+              </View>
+            )}
+
+            <View style={styles.textBlock}>
+              {/* Title */}
+              <Text style={styles.title}>{post.title}</Text>
+
+              {/* Meta Info */}
+              <View style={styles.metaInfo}>
+                <View style={styles.metaTextWrap}>
+                  <Text style={styles.author}>
+                    By{' '}
+                    {typeof post.createdBy === 'string'
+                      ? post.createdBy
+                      : post.createdBy?.name || 'Unknown'}
+                  </Text>
+                  <Text style={styles.date}>
+                    {new Date(post.createdAt).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Body */}
+              <Text style={styles.body}>
+                {post.description || post.text || 'No content'}
+              </Text>
+
+              {/* Stats */}
+              <View style={styles.stats}>
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{likeCount}</Text>
+                  <Text style={styles.statLabel}>Likes</Text>
+                </View>
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>
+                    {post.shareCount || post.shares || 0}
+                  </Text>
+                  <Text style={styles.statLabel}>Shares</Text>
+                </View>
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>
+                    {post.views || post.viewCount || 0}
+                  </Text>
+                  <Text style={styles.statLabel}>Views</Text>
+                </View>
+              </View>
+
+              {/* Actions */}
+              <View style={styles.actions}>
+                <TouchableOpacity
+                  style={[
+                    styles.actionButton,
+                    isLiked && styles.actionButtonActive,
+                  ]}
+                  onPress={handleLike}
+                  disabled={isLiking}
+                >
+                  <Ionicons
+                    name={isLiked ? 'heart' : 'heart-outline'}
+                    size={20}
+                    color={isLiked ? colors.danger : colors.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.actionText,
+                      isLiked && styles.actionTextActive,
+                    ]}
+                  >
+                    {isLiking ? 'Liking...' : 'Like'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.actionButton}
+                  onPress={handleShare}
+                  disabled={isSharing}
+                >
+                  <Ionicons
+                    name="share-social-outline"
+                    size={20}
+                    color={colors.primary}
+                  />
+                  <Text style={styles.actionText}>
+                    {isSharing ? 'Sharing...' : 'Share'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
-        )}
-
-        {/* Title */}
-        <Text style={styles.title}>{post.title}</Text>
-
-        {/* Meta Info */}
-        <View style={styles.metaInfo}>
-          <View>
-            <Text style={styles.author}>
-              By{' '}
-              {typeof post.createdBy === 'string'
-                ? post.createdBy
-                : post.createdBy?.name || 'Unknown'}
-            </Text>
-            <Text style={styles.date}>
-              {new Date(post.createdAt).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </Text>
-          </View>
-        </View>
-
-        {/* Body */}
-        <Text style={styles.body}>
-          {post.description || post.text || 'No content'}
-        </Text>
-
-        {/* Stats */}
-        <View style={styles.stats}>
-          <View style={styles.statBox}>
-            <Text style={styles.statNumber}>{likeCount}</Text>
-            <Text style={styles.statLabel}>Likes</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Text style={styles.statNumber}>
-              {post.shareCount || post.shares || 0}
-            </Text>
-            <Text style={styles.statLabel}>Shares</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Text style={styles.statNumber}>
-              {post.views || post.viewCount || 0}
-            </Text>
-            <Text style={styles.statLabel}>Views</Text>
-          </View>
-        </View>
-
-        {/* Actions */}
-        <View style={styles.actions}>
-          <TouchableOpacity
-            style={[styles.actionButton, isLiked && styles.actionButtonActive]}
-            onPress={handleLike}
-            disabled={isLiking}
-          >
-            <Ionicons
-              name={isLiked ? 'heart' : 'heart-outline'}
-              size={20}
-              color={isLiked ? colors.danger : colors.primary}
-            />
-            <Text
-              style={[
-                styles.actionText,
-                isLiked && styles.actionTextActive,
-              ]}
-            >
-              {isLiking ? 'Liking...' : 'Like'}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={handleShare}
-            disabled={isSharing}
-          >
-            <Ionicons
-              name="share-social-outline"
-              size={20}
-              color={colors.primary}
-            />
-            <Text style={styles.actionText}>
-              {isSharing ? 'Sharing...' : 'Share'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </View>
+        </ScrollView>
+      </View>
+    </AppLayout>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.backgroundLight,
+    backgroundColor: colors.white || '#FFFFFF',
   },
 
   scrollView: {
@@ -275,36 +326,45 @@ const styles = StyleSheet.create({
   },
 
   imagesContainer: {
-    height: 300,
     marginBottom: 16,
     overflow: 'hidden',
   },
 
-  image: {
-    width: '100%',
-    height: 300,
-    backgroundColor: colors.placeHolderColor,
+  scrollContent: {
+    paddingBottom: 32,
+    alignItems: 'center',
+    backgroundColor: colors.backgroundLight,
   },
 
-  content: {
-    padding: 16,
+  contentColumn: {
+    alignSelf: 'center',
   },
 
-  backIcon: {
-    width: 40,
-    height: 40,
+  textBlock: {
+    paddingHorizontal: 16,
+  },
+
+  metaTextWrap: {
+    flex: 1,
+  },
+
+  dotsRow: {
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    paddingVertical: 10,
+    gap: 5,
   },
 
-  headerTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textDark,
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#C7C7CC',
   },
 
-  content: {
-    padding: 16,
+  dotActive: {
+    backgroundColor: colors.primary,
   },
 
   title: {

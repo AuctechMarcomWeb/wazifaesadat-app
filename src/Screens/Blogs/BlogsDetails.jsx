@@ -10,7 +10,7 @@ import {
   Image,
   FlatList,
   Linking,
-  Dimensions,
+  useWindowDimensions,
   Animated,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -20,7 +20,7 @@ import colors from '../../themes/colors';
 import AppLayout from '../../components/AppLayout/AppLayout';
 
 const LIKE_RED = '#ED4956';
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const MAX_CONTENT_WIDTH = 720;
 
 // If your backend returns relative image paths (e.g. "uploads/a.jpg"),
 // put your server base URL here, e.g. 'https://api.yoursite.com'
@@ -168,13 +168,15 @@ const SOCIALS = [
 /* ------------------------------- screen ------------------------------- */
 
 const BlogsDetails = ({ route, navigation }) => {
+  const { width: windowWidth } = useWindowDimensions();
+  const contentWidth = Math.min(windowWidth, MAX_CONTENT_WIDTH);
   const { blogId, blog: initialBlog } = route.params || {};
   const [blog, setBlog] = useState(initialBlog || null);
   const [loading, setLoading] = useState(!initialBlog);
   const [error, setError] = useState('');
   const [isLiking, setIsLiking] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
-  const [carouselWidth, setCarouselWidth] = useState(SCREEN_WIDTH);
+  const [carouselWidth, setCarouselWidth] = useState(contentWidth);
   const [activeIndex, setActiveIndex] = useState(0);
   const [failed, setFailed] = useState({});
   const likeScale = useRef(new Animated.Value(1)).current;
@@ -294,26 +296,34 @@ const BlogsDetails = ({ route, navigation }) => {
 
   if (loading) {
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Loading blog...</Text>
-      </View>
+      <AppLayout>
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Loading blog...</Text>
+        </View>
+      </AppLayout>
     );
   }
 
   if (error || !blog) {
     return (
-      <View style={styles.centerContainer}>
-        <Ionicons name="alert-circle-outline" size={60} color={colors.danger} />
-        <Text style={styles.errorTitle}>Error Loading Blog</Text>
-        <Text style={styles.errorMessage}>{error || 'Blog not found'}</Text>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation?.goBack()}
-        >
-          <Text style={styles.backButtonText}>Go Back</Text>
-        </TouchableOpacity>
-      </View>
+      <AppLayout>
+        <View style={styles.centerContainer}>
+          <Ionicons
+            name="alert-circle-outline"
+            size={60}
+            color={colors.danger}
+          />
+          <Text style={styles.errorTitle}>Error Loading Blog</Text>
+          <Text style={styles.errorMessage}>{error || 'Blog not found'}</Text>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation?.goBack()}
+          >
+            <Text style={styles.backButtonText}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+      </AppLayout>
     );
   }
 
@@ -338,63 +348,67 @@ const BlogsDetails = ({ route, navigation }) => {
       <View style={styles.container}>
         <BackHeader navigation={navigation} title="Blog Details" />
         <ScrollView
-          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Images */}
-          {images.length > 0 && (
-            <View
-              onLayout={e =>
-                setCarouselWidth(Math.round(e.nativeEvent.layout.width))
-              }
-            >
-              <FlatList
-                data={images}
-                horizontal
-                pagingEnabled
-                bounces={false}
-                showsHorizontalScrollIndicator={false}
-                keyExtractor={(uri, idx) => `${uri}-${idx}`}
-                getItemLayout={(_, index) => ({
-                  length: carouselWidth,
-                  offset: carouselWidth * index,
-                  index,
-                })}
-                onMomentumScrollEnd={e =>
-                  setActiveIndex(
-                    Math.round(e.nativeEvent.contentOffset.x / carouselWidth),
-                  )
+          <View style={[styles.column, { width: contentWidth }]}>
+            {/* Images */}
+            {images.length > 0 && (
+              <View
+                onLayout={e =>
+                  setCarouselWidth(Math.round(e.nativeEvent.layout.width))
                 }
-                renderItem={({ item: uri }) => (
-                  <Image
-                    source={{ uri }}
-                    style={{
-                      width: carouselWidth,
-                      height: Math.round((carouselWidth * 9) / 16),
-                      backgroundColor: '#F3F4F6',
-                    }}
-                    resizeMode="cover"
-                    onError={() => {
-                      console.warn('Blog image failed to load:', uri);
-                      setFailed(prev => ({ ...prev, [uri]: true }));
-                    }}
-                  />
-                )}
-              />
-              {images.length > 1 && (
-                <View style={styles.dotsRow}>
-                  {images.map((uri, i) => (
-                    <View
-                      key={`${uri}-dot-${i}`}
-                      style={[styles.dot, i === activeIndex && styles.dotActive]}
+              >
+                <FlatList
+                  data={images}
+                  horizontal
+                  pagingEnabled
+                  bounces={false}
+                  showsHorizontalScrollIndicator={false}
+                  keyExtractor={(uri, idx) => `${uri}-${idx}`}
+                  getItemLayout={(_, index) => ({
+                    length: carouselWidth,
+                    offset: carouselWidth * index,
+                    index,
+                  })}
+                  onMomentumScrollEnd={e =>
+                    setActiveIndex(
+                      Math.round(e.nativeEvent.contentOffset.x / carouselWidth),
+                    )
+                  }
+                  renderItem={({ item: uri }) => (
+                    <Image
+                      source={{ uri }}
+                      style={{
+                        width: carouselWidth,
+                        height: Math.min(
+                          Math.round((carouselWidth * 9) / 16),
+                          420,
+                        ),
+                        backgroundColor: '#F3F4F6',
+                      }}
+                      resizeMode="cover"
+                      onError={() => {
+                        console.warn('Blog image failed to load:', uri);
+                        setFailed(prev => ({ ...prev, [uri]: true }));
+                      }}
                     />
-                  ))}
-                </View>
-              )}
-            </View>
-          )}
+                  )}
+                />
+                {images.length > 1 && (
+                  <View style={styles.dotsRow}>
+                    {images.map((uri, i) => (
+                      <View
+                        key={`${uri}-dot-${i}`}
+                        style={[styles.dot, i === activeIndex && styles.dotActive]}
+                      />
+                    ))}
+                  </View>
+                )}
+              </View>
+            )}
 
-          <View style={styles.content}>
+            <View style={styles.content}>
             <Text style={styles.title}>{blog.title}</Text>
 
             <Text style={styles.meta}>
@@ -473,6 +487,7 @@ const BlogsDetails = ({ route, navigation }) => {
                 </View>
               </View>
             )}
+            </View>
           </View>
         </ScrollView>
       </View>
@@ -485,7 +500,15 @@ const BlogsDetails = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F1F6F3' },
 
-  scrollView: { flex: 1, backgroundColor: colors.white },
+  scrollContent: {
+    paddingBottom: 30,
+    alignItems: 'center',
+    backgroundColor: colors.white,
+  },
+
+  column: {
+    alignSelf: 'center',
+  },
 
   centerContainer: {
     flex: 1,

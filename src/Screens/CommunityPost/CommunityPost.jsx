@@ -1822,7 +1822,7 @@ const CommunityPostCard = ({ navigation }) => {
       if (item.type === 'post') {
         navigation?.navigate('PostDetails', { postId: item.id, post: item });
       } else if (item.type === 'blog') {
-        navigation?.navigate('BlogDetails', { blogId: item.id, blog: item });
+        navigation?.navigate('BlogsDetails', { blogId: item.id, blog: item });
       } else if (item.type === 'job') {
         navigation?.navigate('JobsCareerDetails', {
           jobId: item.id,
