@@ -117,7 +117,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            outputFileName = "Wazifa-E-Sadat-${variant.buildType.name}-${defaultConfig.versionName}.apk"
+            outputFileName = "Wazifa App-${variant.buildType.name}-${defaultConfig.versionName}.apk"
         }
     }
 }

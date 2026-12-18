@@ -41,6 +41,8 @@ import hiringImage from '../../assets/hiring.png';
 import CommunityPostHeader from '../../components/CommunityPostHeader/CommunityPostHeader';
 import BottomNav from '../../components/BottomNav/BottomNav';
 
+import hiringImage from '../../assets/hiring.png';
+
 import {
   getAllPosts,
   getAllFeed,
@@ -220,6 +222,17 @@ const toUri = image => {
 
   return image?.url || image?.uri || image?.image || image?.secure_url || null;
 };
+
+// Local bundled assets (require()) are numbers, remote ones are URL strings.
+const getImageSource = source =>
+  typeof source === 'number' ? source : {uri: source};
+
+const isRemoteUrl = value =>
+  typeof value === 'string' && /^https?:\/\//i.test(value.trim());
+
+// First shareable (remote) image of an item, if any.
+const getShareImage = images =>
+  (Array.isArray(images) ? images : []).find(isRemoteUrl) || '';
 
 const toList = value => {
   if (!value) return [];
