@@ -12,7 +12,20 @@
           "package_name": "com.wazifaesadat"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "134190257579-v62076jktu70onenig1t6sbfu6e1l5ev.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wazifaesadat",
+            "certificate_hash": "227cffd38af382ce4dabf294c3d574b099a90d4b"
+          }
+        },
+        {
+          "client_id": "134190257579-p10ltvhkbeihvdtdplist9ng4ts4vfh3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBHV7MazDtZj3ovceUW_LS6ZdcOr4foM9Q"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "134190257579-p10ltvhkbeihvdtdplist9ng4ts4vfh3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

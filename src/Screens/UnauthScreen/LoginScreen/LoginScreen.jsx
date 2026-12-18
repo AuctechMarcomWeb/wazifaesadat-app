@@ -60,7 +60,7 @@ const GoogleLogoSvg = ({ size = 20 }) => (
 
 GoogleSignin.configure({
   webClientId:
-    '598449951150-tl4nn3mckhrgf22fqf1p182jncualhn1.apps.googleusercontent.com',
+    '134190257579-p10ltvhkbeihvdtdplist9ng4ts4vfh3.apps.googleusercontent.com',
   offlineAccess: false,
 });
 const LoginScreen = ({ navigation }) => {
