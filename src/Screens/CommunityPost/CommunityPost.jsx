@@ -41,7 +41,6 @@ import hiringImage from '../../assets/hiring.png';
 import CommunityPostHeader from '../../components/CommunityPostHeader/CommunityPostHeader';
 import BottomNav from '../../components/BottomNav/BottomNav';
 
-import hiringImage from '../../assets/hiring.png';
 
 import {
   getAllPosts,
