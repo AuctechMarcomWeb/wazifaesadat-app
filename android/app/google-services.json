@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "134190257579-mffq3u84lmnkhd9r58mp5t0p40k0t10h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wazifaesadat",
+            "certificate_hash": "17e98f71e83bb515bbc55c95728713e786bacfcd"
+          }
+        },
+        {
+          "client_id": "134190257579-uv4u5uobsqntk5ereneh58opgkscsfhk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wazifaesadat",
+            "certificate_hash": "a4d0fb8a2741cd41a2c881e3b9a930fba1227ad7"
+          }
+        },
+        {
           "client_id": "134190257579-v62076jktu70onenig1t6sbfu6e1l5ev.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
